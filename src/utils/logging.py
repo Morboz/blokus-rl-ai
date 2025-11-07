@@ -229,9 +229,7 @@ class BlokusLogger:
         except Exception as e:
             logging.error(f"Failed to log to file {log_file}: {e}")
 
-    def create_run_context(
-        self, run_name: str, params: dict[str, Any] | None = None
-    ):
+    def create_run_context(self, run_name: str, params: dict[str, Any] | None = None):
         """Create a new MLflow run context"""
         if not self.enable_mlflow:
             return None
