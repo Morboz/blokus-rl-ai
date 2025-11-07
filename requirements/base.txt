@@ -1,0 +1,29 @@
+# Core ML/AI dependencies
+torch>=2.1.0
+torchvision>=0.16.0
+torchaudio>=2.1.0
+numpy>=1.24.3
+gymnasium>=0.28.1
+pyarrow>=12.0.1
+fastparquet>=0.8.4
+
+# Data handling and storage
+pandas>=2.1.1
+sqlite3
+
+# Experiment tracking and visualization
+mlflow>=2.7.1
+tensorboard>=2.14.1
+matplotlib>=3.7.2
+plotly>=5.17.0
+
+# Progress tracking
+tqdm>=4.66.1
+
+# Configuration and data handling
+pydantic>=2.4.2
+dataclasses-json>=0.5.9
+pyyaml>=6.0.1
+
+# Performance optimization
+numba>=0.58.1

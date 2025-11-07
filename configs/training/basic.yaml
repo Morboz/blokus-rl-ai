@@ -1,0 +1,44 @@
+# Basic training configuration for Blokus AlphaZero
+
+# Training parameters
+training:
+  num_iterations: 1000
+  games_per_iteration: 100
+  training_epochs: 10
+  batch_size: 32
+
+# Learning parameters
+learning:
+  learning_rate: 0.001
+  learning_rate_schedule: "cosine"
+  weight_decay: 0.0001
+  momentum: 0.9
+
+# MCTS parameters
+mcts:
+  simulations: 100
+  exploration_weight: 1.0
+  temperature: 1.0
+  temperature_decay: 0.999
+
+# Self-play parameters
+self_play:
+  max_game_length: 400
+  resignation_threshold: -0.9
+  augment_data: true
+
+# Evaluation parameters
+evaluation:
+  frequency: 50
+  games_per_opponent: 20
+  opponents: ["random", "greedy"]
+
+# Checkpointing
+checkpointing:
+  frequency: 25
+  max_checkpoints: 5
+
+# Resource limits
+resources:
+  max_memory_gb: 32.0
+  gpu_memory_fraction: 0.9

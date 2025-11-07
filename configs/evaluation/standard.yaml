@@ -1,0 +1,31 @@
+# Standard evaluation configuration
+
+# Tournament settings
+tournament:
+  type: "round_robin"
+  games_per_matchup: 50
+  time_per_move: 1.0
+
+# Opponents
+opponents:
+  baseline:
+    - "random"
+    - "greedy"
+    - "minimax_depth_2"
+
+# Metrics
+metrics:
+  calculate_elo: true
+  statistical_tests: true
+  confidence_level: 0.95
+
+# Performance benchmarks
+benchmarks:
+  positions: 100
+  search_depth_test: true
+
+# Output settings
+output:
+  save_games: true
+  save_statistics: true
+  visualize_results: false

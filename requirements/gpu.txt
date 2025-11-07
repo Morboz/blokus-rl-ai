@@ -1,0 +1,8 @@
+# GPU-specific PyTorch dependencies
+# Use with: pip install -r requirements/gpu.txt --index-url https://download.pytorch.org/whl/cu121
+torch>=2.1.0
+torchvision>=0.16.0
+torchaudio>=2.1.0
+
+# GPU monitoring
+nvidia-ml-py3>=12.535.108

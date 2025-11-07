@@ -1,0 +1,29 @@
+# Small ResNet model configuration
+
+architecture:
+  type: "resnet"
+  name: "resnet_small"
+
+# Network architecture
+network:
+  input_channels: 5  # 4 player boards + current player indicator
+  board_size: 20
+  action_size: 2048
+  num_res_blocks: 3
+  num_filters: 64
+  num_hidden_units: 128
+
+# Regularization
+regularization:
+  dropout_rate: 0.3
+  batch_norm: true
+  weight_init: "xavier_uniform"
+
+# Training
+training:
+  loss_weights:
+    policy: 1.0
+    value: 1.0
+  optimizer: "adam"
+  learning_rate: 0.001
+  scheduler: "cosine_annealing"
