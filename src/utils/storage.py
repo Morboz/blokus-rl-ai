@@ -21,6 +21,7 @@ import pandas as pd
 try:
     import torch
     import torch.nn as nn
+
     TORCH_AVAILABLE = True
 except ImportError:
     TORCH_AVAILABLE = False
@@ -28,6 +29,7 @@ except ImportError:
 try:
     import pyarrow as pa
     import pyarrow.parquet as pq
+
     PYARROW_AVAILABLE = True
 except ImportError:
     PYARROW_AVAILABLE = False
@@ -48,9 +50,11 @@ logger = logging.getLogger(__name__)
 # Data Structures
 # ============================================================================
 
+
 @dataclass
 class TrainingSample:
     """Training data sample with metadata."""
+
     state_hash: str  # Hash of game state for deduplication
     state: BoardArray  # Game state tensor
     policy: PolicyArray  # Target policy
@@ -65,41 +69,41 @@ class TrainingSample:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for storage."""
         return {
-            'state_hash': self.state_hash,
-            'state_bytes': self.state.tobytes(),
-            'policy_bytes': self.policy.tobytes(),
-            'value': self.value,
-            'game_id': self.game_id,
-            'move_number': self.move_number,
-            'player': self.player,
-            'timestamp': self.timestamp.isoformat(),
-            'model_version': self.model_version,
-            'mcts_visits': self.mcts_visits,
-            'state_shape': self.state.shape,
-            'policy_shape': self.policy.shape
+            "state_hash": self.state_hash,
+            "state_bytes": self.state.tobytes(),
+            "policy_bytes": self.policy.tobytes(),
+            "value": self.value,
+            "game_id": self.game_id,
+            "move_number": self.move_number,
+            "player": self.player,
+            "timestamp": self.timestamp.isoformat(),
+            "model_version": self.model_version,
+            "mcts_visits": self.mcts_visits,
+            "state_shape": self.state.shape,
+            "policy_shape": self.policy.shape,
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> TrainingSample:
         """Create from dictionary."""
         try:
-            state = np.frombuffer(data['state_bytes'], dtype=np.float32)
-            state = state.reshape(data['state_shape'])
+            state = np.frombuffer(data["state_bytes"], dtype=np.float32)
+            state = state.reshape(data["state_shape"])
 
-            policy = np.frombuffer(data['policy_bytes'], dtype=np.float32)
-            policy = policy.reshape(data['policy_shape'])
+            policy = np.frombuffer(data["policy_bytes"], dtype=np.float32)
+            policy = policy.reshape(data["policy_shape"])
 
             return cls(
-                state_hash=data['state_hash'],
+                state_hash=data["state_hash"],
                 state=state,
                 policy=policy,
-                value=data['value'],
-                game_id=data['game_id'],
-                move_number=data['move_number'],
-                player=data['player'],
-                timestamp=datetime.fromisoformat(data['timestamp']),
-                model_version=data.get('model_version'),
-                mcts_visits=data.get('mcts_visits')
+                value=data["value"],
+                game_id=data["game_id"],
+                move_number=data["move_number"],
+                player=data["player"],
+                timestamp=datetime.fromisoformat(data["timestamp"]),
+                model_version=data.get("model_version"),
+                mcts_visits=data.get("mcts_visits"),
             )
         except Exception as e:
             raise DataCorruptionError(f"Failed to reconstruct TrainingSample: {e}")
@@ -108,6 +112,7 @@ class TrainingSample:
 @dataclass
 class GameRecord:
     """Complete game record with metadata."""
+
     game_id: str
     start_time: datetime
     end_time: datetime
@@ -124,41 +129,41 @@ class GameRecord:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for storage."""
         return {
-            'game_id': self.game_id,
-            'start_time': self.start_time.isoformat(),
-            'end_time': self.end_time.isoformat(),
-            'players': self.players,
-            'final_scores': self.final_scores,
-            'winner': self.winner,
-            'num_moves': self.num_moves,
-            'final_state_bytes': self.final_state.tobytes(),
-            'final_state_shape': self.final_state.shape,
-            'move_history': json.dumps(self.move_history),
-            'model_versions': self.model_versions,
-            'training_samples': self.training_samples,
-            'metadata': json.dumps(self.metadata)
+            "game_id": self.game_id,
+            "start_time": self.start_time.isoformat(),
+            "end_time": self.end_time.isoformat(),
+            "players": self.players,
+            "final_scores": self.final_scores,
+            "winner": self.winner,
+            "num_moves": self.num_moves,
+            "final_state_bytes": self.final_state.tobytes(),
+            "final_state_shape": self.final_state.shape,
+            "move_history": json.dumps(self.move_history),
+            "model_versions": self.model_versions,
+            "training_samples": self.training_samples,
+            "metadata": json.dumps(self.metadata),
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> GameRecord:
         """Create from dictionary."""
         try:
-            final_state = np.frombuffer(data['final_state_bytes'], dtype=np.float32)
-            final_state = final_state.reshape(data['final_state_shape'])
+            final_state = np.frombuffer(data["final_state_bytes"], dtype=np.float32)
+            final_state = final_state.reshape(data["final_state_shape"])
 
             return cls(
-                game_id=data['game_id'],
-                start_time=datetime.fromisoformat(data['start_time']),
-                end_time=datetime.fromisoformat(data['end_time']),
-                players=data['players'],
-                final_scores=data['final_scores'],
-                winner=data.get('winner'),
-                num_moves=data['num_moves'],
+                game_id=data["game_id"],
+                start_time=datetime.fromisoformat(data["start_time"]),
+                end_time=datetime.fromisoformat(data["end_time"]),
+                players=data["players"],
+                final_scores=data["final_scores"],
+                winner=data.get("winner"),
+                num_moves=data["num_moves"],
                 final_state=final_state,
-                move_history=json.loads(data['move_history']),
-                model_versions=data['model_versions'],
-                training_samples=data['training_samples'],
-                metadata=json.loads(data['metadata'])
+                move_history=json.loads(data["move_history"]),
+                model_versions=data["model_versions"],
+                training_samples=data["training_samples"],
+                metadata=json.loads(data["metadata"]),
             )
         except Exception as e:
             raise DataCorruptionError(f"Failed to reconstruct GameRecord: {e}")
@@ -167,6 +172,7 @@ class GameRecord:
 @dataclass
 class ModelCheckpoint:
     """Model checkpoint with metadata."""
+
     model_path: str
     model_info: dict[str, Any]
     training_step: int
@@ -181,38 +187,39 @@ class ModelCheckpoint:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for storage."""
         return {
-            'model_path': self.model_path,
-            'model_info': json.dumps(self.model_info),
-            'training_step': self.training_step,
-            'training_loss': self.training_loss,
-            'validation_loss': self.validation_loss,
-            'performance_metrics': json.dumps(self.performance_metrics),
-            'timestamp': self.timestamp.isoformat(),
-            'model_version': self.model_version,
-            'training_config': json.dumps(self.training_config),
-            'data_hash': self.data_hash
+            "model_path": self.model_path,
+            "model_info": json.dumps(self.model_info),
+            "training_step": self.training_step,
+            "training_loss": self.training_loss,
+            "validation_loss": self.validation_loss,
+            "performance_metrics": json.dumps(self.performance_metrics),
+            "timestamp": self.timestamp.isoformat(),
+            "model_version": self.model_version,
+            "training_config": json.dumps(self.training_config),
+            "data_hash": self.data_hash,
         }
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ModelCheckpoint:
         """Create from dictionary."""
         return cls(
-            model_path=data['model_path'],
-            model_info=json.loads(data['model_info']),
-            training_step=data['training_step'],
-            training_loss=data['training_loss'],
-            validation_loss=data.get('validation_loss'),
-            performance_metrics=json.loads(data['performance_metrics']),
-            timestamp=datetime.fromisoformat(data['timestamp']),
-            model_version=data['model_version'],
-            training_config=json.loads(data['training_config']),
-            data_hash=data.get('data_hash')
+            model_path=data["model_path"],
+            model_info=json.loads(data["model_info"]),
+            training_step=data["training_step"],
+            training_loss=data["training_loss"],
+            validation_loss=data.get("validation_loss"),
+            performance_metrics=json.loads(data["performance_metrics"]),
+            timestamp=datetime.fromisoformat(data["timestamp"]),
+            model_version=data["model_version"],
+            training_config=json.loads(data["training_config"]),
+            data_hash=data.get("data_hash"),
         )
 
 
 # ============================================================================
 # Training Data Storage (Parquet)
 # ============================================================================
+
 
 class ParquetTrainingDataStorage:
     """Training data storage using Parquet format with LZ4 compression."""
@@ -231,7 +238,9 @@ class ParquetTrainingDataStorage:
         self.training_dir = self.base_dir / "training_data"
         self.training_dir.mkdir(exist_ok=True)
 
-    def save_samples(self, samples: list[TrainingSample], filename: str | None = None) -> str:
+    def save_samples(
+        self, samples: list[TrainingSample], filename: str | None = None
+    ) -> str:
         """Save training samples to Parquet file.
 
         Args:
@@ -256,7 +265,7 @@ class ParquetTrainingDataStorage:
             df = pd.DataFrame(sample_dicts)
 
             # Save to Parquet with LZ4 compression
-            df.to_parquet(filepath, compression='lz4', index=False)
+            df.to_parquet(filepath, compression="lz4", index=False)
 
             logger.info(f"Saved {len(samples)} training samples to {filepath}")
             return str(filepath)
@@ -264,7 +273,9 @@ class ParquetTrainingDataStorage:
         except Exception as e:
             raise StorageError(f"Failed to save training samples to {filepath}: {e}")
 
-    def load_samples(self, filepath: str | Path, limit: int | None = None) -> list[TrainingSample]:
+    def load_samples(
+        self, filepath: str | Path, limit: int | None = None
+    ) -> list[TrainingSample]:
         """Load training samples from Parquet file.
 
         Args:
@@ -285,13 +296,17 @@ class ParquetTrainingDataStorage:
             if limit:
                 df = df.head(limit)
 
-            samples = [TrainingSample.from_dict(row.to_dict()) for _, row in df.iterrows()]
+            samples = [
+                TrainingSample.from_dict(row.to_dict()) for _, row in df.iterrows()
+            ]
 
             logger.info(f"Loaded {len(samples)} training samples from {filepath}")
             return samples
 
         except Exception as e:
-            raise FileFormatError(f"Failed to load training samples from {filepath}: {e}")
+            raise FileFormatError(
+                f"Failed to load training samples from {filepath}: {e}"
+            )
 
     def append_samples(self, samples: list[TrainingSample], filename: str) -> None:
         """Append samples to existing Parquet file.
@@ -312,7 +327,7 @@ class ParquetTrainingDataStorage:
     def get_sample_count(self, filepath: str | Path) -> int:
         """Get number of samples in file without loading all data."""
         try:
-            df = pd.read_parquet(filepath, columns=['state_hash'])
+            df = pd.read_parquet(filepath, columns=["state_hash"])
             return len(df)
         except Exception as e:
             raise FileFormatError(f"Failed to count samples in {filepath}: {e}")
@@ -326,6 +341,7 @@ class ParquetTrainingDataStorage:
 # Model Checkpoint Storage (PyTorch + SQLite metadata)
 # ============================================================================
 
+
 class ModelCheckpointStorage:
     """Model checkpoint storage using PyTorch format and SQLite metadata."""
 
@@ -336,7 +352,9 @@ class ModelCheckpointStorage:
             base_dir: Base directory for storage
         """
         if not TORCH_AVAILABLE:
-            raise DependencyError("torch", "PyTorch is required for model checkpoint storage")
+            raise DependencyError(
+                "torch", "PyTorch is required for model checkpoint storage"
+            )
 
         self.base_dir = Path(base_dir)
         self.base_dir.mkdir(parents=True, exist_ok=True)
@@ -350,7 +368,8 @@ class ModelCheckpointStorage:
         """Initialize SQLite database for checkpoint metadata."""
         try:
             with sqlite3.connect(self.metadata_db) as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                     CREATE TABLE IF NOT EXISTS checkpoints (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         model_version TEXT UNIQUE NOT NULL,
@@ -364,7 +383,8 @@ class ModelCheckpointStorage:
                         data_hash TEXT,
                         model_info TEXT NOT NULL
                     )
-                """)
+                """
+                )
                 conn.commit()
         except Exception as e:
             raise StorageError(f"Failed to initialize metadata database: {e}")
@@ -385,39 +405,49 @@ class ModelCheckpointStorage:
             model_path = self.models_dir / model_filename
 
             # Save model state dict and additional info
-            torch.save({
-                'model_state_dict': model.state_dict(),
-                'model_info': checkpoint.model_info,
-                'training_step': checkpoint.training_step,
-                'timestamp': checkpoint.timestamp.isoformat(),
-            }, model_path)
+            torch.save(
+                {
+                    "model_state_dict": model.state_dict(),
+                    "model_info": checkpoint.model_info,
+                    "training_step": checkpoint.training_step,
+                    "timestamp": checkpoint.timestamp.isoformat(),
+                },
+                model_path,
+            )
 
             # Save metadata to SQLite
             with sqlite3.connect(self.metadata_db) as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                     INSERT OR REPLACE INTO checkpoints
                     (model_version, model_path, training_step, training_loss, validation_loss,
                      performance_metrics, timestamp, training_config, data_hash, model_info)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    checkpoint.model_version,
-                    str(model_path),
-                    checkpoint.training_step,
-                    checkpoint.training_loss,
-                    checkpoint.validation_loss,
-                    json.dumps(checkpoint.performance_metrics),
-                    checkpoint.timestamp.isoformat(),
-                    json.dumps(checkpoint.training_config),
-                    checkpoint.data_hash,
-                    json.dumps(checkpoint.model_info)
-                ))
+                """,
+                    (
+                        checkpoint.model_version,
+                        str(model_path),
+                        checkpoint.training_step,
+                        checkpoint.training_loss,
+                        checkpoint.validation_loss,
+                        json.dumps(checkpoint.performance_metrics),
+                        checkpoint.timestamp.isoformat(),
+                        json.dumps(checkpoint.training_config),
+                        checkpoint.data_hash,
+                        json.dumps(checkpoint.model_info),
+                    ),
+                )
                 conn.commit()
 
-            logger.info(f"Saved model checkpoint {checkpoint.model_version} to {model_path}")
+            logger.info(
+                f"Saved model checkpoint {checkpoint.model_version} to {model_path}"
+            )
             return str(model_path)
 
         except Exception as e:
-            raise StorageError(f"Failed to save checkpoint {checkpoint.model_version}: {e}")
+            raise StorageError(
+                f"Failed to save checkpoint {checkpoint.model_version}: {e}"
+            )
 
     def load_checkpoint(self, model_version: str) -> tuple[nn.Module, ModelCheckpoint]:
         """Load model checkpoint.
@@ -431,21 +461,35 @@ class ModelCheckpointStorage:
         try:
             # Get metadata from SQLite
             with sqlite3.connect(self.metadata_db) as conn:
-                cursor = conn.execute("""
+                cursor = conn.execute(
+                    """
                     SELECT model_path, training_step, training_loss, validation_loss,
                            performance_metrics, timestamp, training_config, data_hash, model_info
                     FROM checkpoints WHERE model_version = ?
-                """, (model_version,))
+                """,
+                    (model_version,),
+                )
                 row = cursor.fetchone()
 
                 if row is None:
-                    raise FileFormatError(f"Checkpoint {model_version} not found in metadata database")
+                    raise FileFormatError(
+                        f"Checkpoint {model_version} not found in metadata database"
+                    )
 
-                (model_path, training_step, training_loss, validation_loss,
-                 performance_metrics, timestamp, training_config, data_hash, model_info) = row
+                (
+                    model_path,
+                    training_step,
+                    training_loss,
+                    validation_loss,
+                    performance_metrics,
+                    timestamp,
+                    training_config,
+                    data_hash,
+                    model_info,
+                ) = row
 
                 # Load PyTorch model
-                checkpoint_data = torch.load(model_path, map_location='cpu')
+                checkpoint_data = torch.load(model_path, map_location="cpu")
 
                 # Create checkpoint metadata
                 checkpoint = ModelCheckpoint(
@@ -458,13 +502,13 @@ class ModelCheckpointStorage:
                     timestamp=datetime.fromisoformat(timestamp),
                     model_version=model_version,
                     training_config=json.loads(training_config),
-                    data_hash=data_hash
+                    data_hash=data_hash,
                 )
 
                 # Note: We can't reconstruct the model architecture here,
                 # so we return the state dict which should be loaded into the correct model
                 logger.info(f"Loaded checkpoint {model_version} from {model_path}")
-                return checkpoint_data['model_state_dict'], checkpoint
+                return checkpoint_data["model_state_dict"], checkpoint
 
         except Exception as e:
             raise StorageError(f"Failed to load checkpoint {model_version}: {e}")
@@ -473,29 +517,43 @@ class ModelCheckpointStorage:
         """List all available checkpoints."""
         try:
             with sqlite3.connect(self.metadata_db) as conn:
-                cursor = conn.execute("""
+                cursor = conn.execute(
+                    """
                     SELECT model_version, model_path, training_step, training_loss, validation_loss,
                            performance_metrics, timestamp, training_config, data_hash, model_info
                     FROM checkpoints ORDER BY training_step DESC
-                """)
+                """
+                )
 
                 checkpoints = []
                 for row in cursor.fetchall():
-                    (model_version, model_path, training_step, training_loss, validation_loss,
-                     performance_metrics, timestamp, training_config, data_hash, model_info) = row
+                    (
+                        model_version,
+                        model_path,
+                        training_step,
+                        training_loss,
+                        validation_loss,
+                        performance_metrics,
+                        timestamp,
+                        training_config,
+                        data_hash,
+                        model_info,
+                    ) = row
 
-                    checkpoints.append(ModelCheckpoint(
-                        model_path=model_path,
-                        model_info=json.loads(model_info),
-                        training_step=training_step,
-                        training_loss=training_loss,
-                        validation_loss=validation_loss,
-                        performance_metrics=json.loads(performance_metrics),
-                        timestamp=datetime.fromisoformat(timestamp),
-                        model_version=model_version,
-                        training_config=json.loads(training_config),
-                        data_hash=data_hash
-                    ))
+                    checkpoints.append(
+                        ModelCheckpoint(
+                            model_path=model_path,
+                            model_info=json.loads(model_info),
+                            training_step=training_step,
+                            training_loss=training_loss,
+                            validation_loss=validation_loss,
+                            performance_metrics=json.loads(performance_metrics),
+                            timestamp=datetime.fromisoformat(timestamp),
+                            model_version=model_version,
+                            training_config=json.loads(training_config),
+                            data_hash=data_hash,
+                        )
+                    )
 
                 return checkpoints
 
@@ -512,7 +570,10 @@ class ModelCheckpointStorage:
         try:
             # Get metadata
             with sqlite3.connect(self.metadata_db) as conn:
-                cursor = conn.execute("SELECT model_path FROM checkpoints WHERE model_version = ?", (model_version,))
+                cursor = conn.execute(
+                    "SELECT model_path FROM checkpoints WHERE model_version = ?",
+                    (model_version,),
+                )
                 row = cursor.fetchone()
 
                 if row is None:
@@ -526,7 +587,9 @@ class ModelCheckpointStorage:
 
             # Delete metadata
             with sqlite3.connect(self.metadata_db) as conn:
-                conn.execute("DELETE FROM checkpoints WHERE model_version = ?", (model_version,))
+                conn.execute(
+                    "DELETE FROM checkpoints WHERE model_version = ?", (model_version,)
+                )
                 conn.commit()
 
             logger.info(f"Deleted checkpoint {model_version}")
@@ -538,6 +601,7 @@ class ModelCheckpointStorage:
 # ============================================================================
 # Game Records Storage (SQLite)
 # ============================================================================
+
 
 class GameRecordsStorage:
     """Game records storage using SQLite database."""
@@ -558,7 +622,8 @@ class GameRecordsStorage:
         """Initialize SQLite database for game records."""
         try:
             with sqlite3.connect(self.db_path) as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                     CREATE TABLE IF NOT EXISTS game_records (
                         game_id TEXT PRIMARY KEY,
                         start_time TEXT NOT NULL,
@@ -574,12 +639,19 @@ class GameRecordsStorage:
                         training_samples TEXT NOT NULL,
                         metadata TEXT NOT NULL
                     )
-                """)
+                """
+                )
 
                 # Create indexes for common queries
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_start_time ON game_records(start_time)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_num_moves ON game_records(num_moves)")
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_winner ON game_records(winner)")
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_start_time ON game_records(start_time)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_num_moves ON game_records(num_moves)"
+                )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_winner ON game_records(winner)"
+                )
 
                 conn.commit()
         except Exception as e:
@@ -593,27 +665,30 @@ class GameRecordsStorage:
         """
         try:
             with sqlite3.connect(self.db_path) as conn:
-                conn.execute("""
+                conn.execute(
+                    """
                     INSERT OR REPLACE INTO game_records
                     (game_id, start_time, end_time, players, final_scores, winner, num_moves,
                      final_state_bytes, final_state_shape, move_history, model_versions,
                      training_samples, metadata)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    record.game_id,
-                    record.start_time.isoformat(),
-                    record.end_time.isoformat(),
-                    json.dumps(record.players),
-                    json.dumps(record.final_scores),
-                    record.winner,
-                    record.num_moves,
-                    record.final_state.tobytes(),
-                    json.dumps(record.final_state.shape),
-                    json.dumps(record.move_history),
-                    json.dumps(record.model_versions),
-                    json.dumps(record.training_samples),
-                    json.dumps(record.metadata)
-                ))
+                """,
+                    (
+                        record.game_id,
+                        record.start_time.isoformat(),
+                        record.end_time.isoformat(),
+                        json.dumps(record.players),
+                        json.dumps(record.final_scores),
+                        record.winner,
+                        record.num_moves,
+                        record.final_state.tobytes(),
+                        json.dumps(record.final_state.shape),
+                        json.dumps(record.move_history),
+                        json.dumps(record.model_versions),
+                        json.dumps(record.training_samples),
+                        json.dumps(record.metadata),
+                    ),
+                )
                 conn.commit()
 
             logger.info(f"Saved game record {record.game_id}")
@@ -632,12 +707,15 @@ class GameRecordsStorage:
         """
         try:
             with sqlite3.connect(self.db_path) as conn:
-                cursor = conn.execute("""
+                cursor = conn.execute(
+                    """
                     SELECT start_time, end_time, players, final_scores, winner, num_moves,
                            final_state_bytes, final_state_shape, move_history, model_versions,
                            training_samples, metadata
                     FROM game_records WHERE game_id = ?
-                """, (game_id,))
+                """,
+                    (game_id,),
+                )
                 row = cursor.fetchone()
 
                 if row is None:
@@ -658,7 +736,7 @@ class GameRecordsStorage:
                     move_history=json.loads(row[8]),
                     model_versions=json.loads(row[9]),
                     training_samples=json.loads(row[10]),
-                    metadata=json.loads(row[11])
+                    metadata=json.loads(row[11]),
                 )
 
                 logger.info(f"Loaded game record {game_id}")
@@ -667,9 +745,12 @@ class GameRecordsStorage:
         except Exception as e:
             raise StorageError(f"Failed to load game record {game_id}: {e}")
 
-    def list_game_records(self, limit: int | None = None,
-                         start_time: datetime | None = None,
-                         end_time: datetime | None = None) -> list[GameRecord]:
+    def list_game_records(
+        self,
+        limit: int | None = None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None,
+    ) -> list[GameRecord]:
         """List game records with optional filtering.
 
         Args:
@@ -715,23 +796,29 @@ class GameRecordsStorage:
                 cursor = conn.execute("SELECT COUNT(*) FROM game_records")
                 total_games = cursor.fetchone()[0]
 
-                cursor = conn.execute("SELECT AVG(num_moves), MIN(num_moves), MAX(num_moves) FROM game_records")
+                cursor = conn.execute(
+                    "SELECT AVG(num_moves), MIN(num_moves), MAX(num_moves) FROM game_records"
+                )
                 avg_moves, min_moves, max_moves = cursor.fetchone()
 
-                cursor = conn.execute("SELECT winner, COUNT(*) FROM game_records WHERE winner IS NOT NULL GROUP BY winner")
+                cursor = conn.execute(
+                    "SELECT winner, COUNT(*) FROM game_records WHERE winner IS NOT NULL GROUP BY winner"
+                )
                 wins_by_player = dict(cursor.fetchall())
 
-                cursor = conn.execute("SELECT MIN(start_time), MAX(start_time) FROM game_records")
+                cursor = conn.execute(
+                    "SELECT MIN(start_time), MAX(start_time) FROM game_records"
+                )
                 first_game, last_game = cursor.fetchone()
 
                 return {
-                    'total_games': total_games,
-                    'average_moves_per_game': avg_moves,
-                    'shortest_game': min_moves,
-                    'longest_game': max_moves,
-                    'wins_by_player': wins_by_player,
-                    'first_game': first_game,
-                    'last_game': last_game
+                    "total_games": total_games,
+                    "average_moves_per_game": avg_moves,
+                    "shortest_game": min_moves,
+                    "longest_game": max_moves,
+                    "wins_by_player": wins_by_player,
+                    "first_game": first_game,
+                    "last_game": last_game,
                 }
 
         except Exception as e:
@@ -741,6 +828,7 @@ class GameRecordsStorage:
 # ============================================================================
 # Unified Storage Manager
 # ============================================================================
+
 
 class UnifiedStorage(StorageInterface):
     """Unified storage manager combining all storage types."""
@@ -762,7 +850,9 @@ class UnifiedStorage(StorageInterface):
         logger.info(f"Initialized unified storage at {self.base_dir}")
 
     # Training data methods
-    def save_training_data(self, data: list[tuple[BoardArray, PolicyArray, float]], filepath: str) -> None:
+    def save_training_data(
+        self, data: list[tuple[BoardArray, PolicyArray, float]], filepath: str
+    ) -> None:
         """Save training data to file."""
         samples = []
         for i, (state, policy, value) in enumerate(data):
@@ -774,46 +864,60 @@ class UnifiedStorage(StorageInterface):
                 game_id=f"batch_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
                 move_number=i,
                 player=0,  # Would need to be determined from context
-                timestamp=datetime.now()
+                timestamp=datetime.now(),
             )
             samples.append(sample)
 
         self.training_storage.save_samples(samples, Path(filepath).name)
 
-    def load_training_data(self, filepath: str) -> list[tuple[BoardArray, PolicyArray, float]]:
+    def load_training_data(
+        self, filepath: str
+    ) -> list[tuple[BoardArray, PolicyArray, float]]:
         """Load training data from file."""
         samples = self.training_storage.load_samples(filepath)
         return [(sample.state, sample.policy, sample.value) for sample in samples]
 
     # Model checkpoint methods
-    def save_model_checkpoint(self, model: NeuralNetworkInterface, metrics: dict[str, Any], filepath: str) -> None:
+    def save_model_checkpoint(
+        self, model: NeuralNetworkInterface, metrics: dict[str, Any], filepath: str
+    ) -> None:
         """Save model checkpoint with metadata."""
         if not TORCH_AVAILABLE:
-            raise DependencyError("torch", "PyTorch is required for model checkpointing")
+            raise DependencyError(
+                "torch", "PyTorch is required for model checkpointing"
+            )
 
         # This would need to be adapted based on the actual neural network implementation
         checkpoint = ModelCheckpoint(
             model_path=filepath,
-            model_info=model.get_model_info() if hasattr(model, 'get_model_info') else {},
-            training_step=metrics.get('training_step', 0),
-            training_loss=metrics.get('training_loss', 0.0),
-            validation_loss=metrics.get('validation_loss'),
-            performance_metrics=metrics.get('performance_metrics', {}),
+            model_info=(
+                model.get_model_info() if hasattr(model, "get_model_info") else {}
+            ),
+            training_step=metrics.get("training_step", 0),
+            training_loss=metrics.get("training_loss", 0.0),
+            validation_loss=metrics.get("validation_loss"),
+            performance_metrics=metrics.get("performance_metrics", {}),
             timestamp=datetime.now(),
-            model_version=metrics.get('model_version', 'unknown'),
-            training_config=metrics.get('training_config', {})
+            model_version=metrics.get("model_version", "unknown"),
+            training_config=metrics.get("training_config", {}),
         )
 
         # Note: This would need the actual PyTorch model
         # self.checkpoint_storage.save_checkpoint(model, checkpoint)
 
-    def load_model_checkpoint(self, filepath: str) -> tuple[NeuralNetworkInterface, dict[str, Any]]:
+    def load_model_checkpoint(
+        self, filepath: str
+    ) -> tuple[NeuralNetworkInterface, dict[str, Any]]:
         """Load model checkpoint with metadata."""
         if not TORCH_AVAILABLE:
-            raise DependencyError("torch", "PyTorch is required for model checkpointing")
+            raise DependencyError(
+                "torch", "PyTorch is required for model checkpointing"
+            )
 
         # This would need to be adapted based on the actual neural network implementation
-        raise NotImplementedError("Model checkpoint loading requires concrete neural network implementation")
+        raise NotImplementedError(
+            "Model checkpoint loading requires concrete neural network implementation"
+        )
 
     # Game records methods
     def save_game_records(self, games: list[dict[str, Any]], filepath: str) -> None:
@@ -835,25 +939,23 @@ class UnifiedStorage(StorageInterface):
     def get_storage_info(self) -> dict[str, Any]:
         """Get information about storage usage."""
         return {
-            'base_dir': str(self.base_dir),
-            'training_files': len(self.training_storage.list_training_files()),
-            'checkpoints': len(self.checkpoint_storage.list_checkpoints()),
-            'game_stats': self.game_records_storage.get_game_statistics()
+            "base_dir": str(self.base_dir),
+            "training_files": len(self.training_storage.list_training_files()),
+            "checkpoints": len(self.checkpoint_storage.list_checkpoints()),
+            "game_stats": self.game_records_storage.get_game_statistics(),
         }
 
 
 # Export public API
 __all__ = [
     # Data structures
-    'TrainingSample',
-    'GameRecord',
-    'ModelCheckpoint',
-
+    "TrainingSample",
+    "GameRecord",
+    "ModelCheckpoint",
     # Storage classes
-    'ParquetTrainingDataStorage',
-    'ModelCheckpointStorage',
-    'GameRecordsStorage',
-    'UnifiedStorage',
-
+    "ParquetTrainingDataStorage",
+    "ModelCheckpointStorage",
+    "GameRecordsStorage",
+    "UnifiedStorage",
     # Utility functions
 ]

@@ -2,11 +2,12 @@
 pytest configuration and fixtures for Blokus RL AI tests
 """
 
-import pytest
-import numpy as np
-import tempfile
 import shutil
+import tempfile
 from pathlib import Path
+
+import numpy as np
+import pytest
 
 
 @pytest.fixture
@@ -54,9 +55,9 @@ def sample_value():
 def sample_training_data(sample_game_state, sample_policy_distribution, sample_value):
     """Create sample training data for testing"""
     return {
-        'states': np.array([sample_game_state]),
-        'policies': np.array([sample_policy_distribution]),
-        'values': np.array([sample_value])
+        "states": np.array([sample_game_state]),
+        "policies": np.array([sample_policy_distribution]),
+        "values": np.array([sample_value]),
     }
 
 
@@ -66,9 +67,7 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "performance: marks tests as performance benchmarks", append=True
     )
-    config.addinivalue_line(
-        "markers", "slow: marks tests as slow running", append=True
-    )
+    config.addinivalue_line("markers", "slow: marks tests as slow running", append=True)
     config.addinivalue_line(
         "markers", "integration: marks tests as integration tests", append=True
     )

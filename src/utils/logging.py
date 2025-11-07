@@ -3,20 +3,19 @@ Logging infrastructure for Blokus RL AI
 Supports both MLflow and TensorBoard logging
 """
 
-import logging
-import os
-import sys
-from pathlib import Path
-from datetime import datetime
-from typing import Optional, Dict, Any
 import json
+import logging
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
 
 import mlflow
 import mlflow.pytorch
-from mlflow.tracking import MlflowClient
 
 try:
     import tensorboard
+
     TENSORBOARD_AVAILABLE = True
 except ImportError:
     TENSORBOARD_AVAILABLE = False
@@ -28,11 +27,13 @@ class BlokusLogger:
     Integrates MLflow and TensorBoard for comprehensive experiment tracking
     """
 
-    def __init__(self,
-                 experiment_name: str = "blokus_alphazero",
-                 logging_dir: str = "logs",
-                 enable_mlflow: bool = True,
-                 enable_tensorboard: bool = True):
+    def __init__(
+        self,
+        experiment_name: str = "blokus_alphazero",
+        logging_dir: str = "logs",
+        enable_mlflow: bool = True,
+        enable_tensorboard: bool = True,
+    ):
         """
         Initialize the logging system
 
@@ -68,7 +69,7 @@ class BlokusLogger:
         """Configure Python logging with file and console handlers"""
         # Create formatter
         formatter = logging.Formatter(
-            '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+            "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
         )
 
         # Setup root logger
@@ -82,7 +83,9 @@ class BlokusLogger:
 
         # File handler for general logs
         file_handler = logging.FileHandler(
-            self.logging_dir / "system" / f"blokus_{datetime.now().strftime('%Y%m%d')}.log"
+            self.logging_dir
+            / "system"
+            / f"blokus_{datetime.now().strftime('%Y%m%d')}.log"
         )
         file_handler.setFormatter(formatter)
         root_logger.addHandler(file_handler)
@@ -113,7 +116,9 @@ class BlokusLogger:
     def _setup_tensorboard(self):
         """Setup TensorBoard logging"""
         if not TENSORBOARD_AVAILABLE:
-            logging.warning("TensorBoard not available. Install with: pip install tensorboard")
+            logging.warning(
+                "TensorBoard not available. Install with: pip install tensorboard"
+            )
             self.enable_tensorboard = False
             return
 
@@ -123,7 +128,9 @@ class BlokusLogger:
             tb_dir.mkdir(exist_ok=True)
 
             logging.info(f"TensorBoard logging directory: {tb_dir}")
-            logging.info("Start TensorBoard with: uv run tensorboard --logdir logs/tensorboard")
+            logging.info(
+                "Start TensorBoard with: uv run tensorboard --logdir logs/tensorboard"
+            )
 
         except Exception as e:
             logging.error(f"Failed to setup TensorBoard: {e}")
@@ -132,6 +139,7 @@ class BlokusLogger:
     def _log_system_info(self):
         """Log system information to MLflow"""
         import platform
+
         import torch
 
         if not self.enable_mlflow:
@@ -150,7 +158,7 @@ class BlokusLogger:
             for key, value in system_info.items():
                 mlflow.log_param(key, value)
 
-    def log_training_metrics(self, metrics: Dict[str, Any], step: Optional[int] = None):
+    def log_training_metrics(self, metrics: dict[str, Any], step: int | None = None):
         """Log training metrics"""
         if self.enable_mlflow:
             mlflow.log_metrics(metrics, step=step)
@@ -163,7 +171,7 @@ class BlokusLogger:
             if isinstance(value, (int, float)):
                 logging.info(f"[TRAINING] {key}: {value:.4f}")
 
-    def log_evaluation_metrics(self, metrics: Dict[str, Any], model_version: str):
+    def log_evaluation_metrics(self, metrics: dict[str, Any], model_version: str):
         """Log evaluation metrics"""
         if self.enable_mlflow:
             with mlflow.start_run(run_name=f"eval_{model_version}") as run:
@@ -178,7 +186,7 @@ class BlokusLogger:
             if isinstance(value, (int, float)):
                 logging.info(f"[EVALUATION] {key}: {value:.4f}")
 
-    def log_hyperparameters(self, params: Dict[str, Any]):
+    def log_hyperparameters(self, params: dict[str, Any]):
         """Log hyperparameters"""
         if self.enable_mlflow:
             mlflow.log_params(params)
@@ -188,14 +196,20 @@ class BlokusLogger:
 
         logging.info("Hyperparameters logged")
 
-    def _log_to_file(self, category: str, data: Dict[str, Any], identifier: Optional[str] = None):
+    def _log_to_file(
+        self, category: str, data: dict[str, Any], identifier: str | None = None
+    ):
         """Log data to JSON file"""
-        log_file = self.logging_dir / category / f"{category}_{datetime.now().strftime('%Y%m%d')}.json"
+        log_file = (
+            self.logging_dir
+            / category
+            / f"{category}_{datetime.now().strftime('%Y%m%d')}.json"
+        )
 
         try:
             # Load existing data if file exists
             if log_file.exists():
-                with open(log_file, 'r') as f:
+                with open(log_file) as f:
                     existing_data = json.load(f)
             else:
                 existing_data = []
@@ -204,18 +218,20 @@ class BlokusLogger:
             log_entry = {
                 "timestamp": datetime.now().isoformat(),
                 "identifier": identifier,
-                "data": data
+                "data": data,
             }
             existing_data.append(log_entry)
 
             # Write back to file
-            with open(log_file, 'w') as f:
+            with open(log_file, "w") as f:
                 json.dump(existing_data, f, indent=2)
 
         except Exception as e:
             logging.error(f"Failed to log to file {log_file}: {e}")
 
-    def create_run_context(self, run_name: str, params: Optional[Dict[str, Any]] = None):
+    def create_run_context(
+        self, run_name: str, params: dict[str, Any] | None = None
+    ):
         """Create a new MLflow run context"""
         if not self.enable_mlflow:
             return None
@@ -230,6 +246,7 @@ class BlokusLogger:
 # Global logger instance
 _blokus_logger = None
 
+
 def get_logger() -> BlokusLogger:
     """Get the global logger instance"""
     global _blokus_logger
@@ -237,10 +254,13 @@ def get_logger() -> BlokusLogger:
         _blokus_logger = BlokusLogger()
     return _blokus_logger
 
-def setup_logging(experiment_name: str = "blokus_alphazero",
-                  logging_dir: str = "logs",
-                  enable_mlflow: bool = True,
-                  enable_tensorboard: bool = True) -> BlokusLogger:
+
+def setup_logging(
+    experiment_name: str = "blokus_alphazero",
+    logging_dir: str = "logs",
+    enable_mlflow: bool = True,
+    enable_tensorboard: bool = True,
+) -> BlokusLogger:
     """
     Setup the logging system and return the logger instance
 
@@ -258,6 +278,6 @@ def setup_logging(experiment_name: str = "blokus_alphazero",
         experiment_name=experiment_name,
         logging_dir=logging_dir,
         enable_mlflow=enable_mlflow,
-        enable_tensorboard=enable_tensorboard
+        enable_tensorboard=enable_tensorboard,
     )
     return _blokus_logger

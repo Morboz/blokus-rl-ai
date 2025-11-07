@@ -19,12 +19,13 @@ from .exceptions import ConfigurationError
 
 logger = logging.getLogger(__name__)
 
-T = TypeVar('T')
+T = TypeVar("T")
 
 
 @dataclass
 class MCTSConfig:
     """Configuration for Monte Carlo Tree Search."""
+
     num_simulations: int = 1000
     exploration_constant: float = 1.414
     time_limit_seconds: float | None = None
@@ -38,6 +39,7 @@ class MCTSConfig:
 @dataclass
 class NeuralNetworkConfig:
     """Configuration for neural network architecture."""
+
     model_type: str = "resnet"  # resnet, transformer, etc.
     hidden_dim: int = 256
     num_res_blocks: int = 8
@@ -52,6 +54,7 @@ class NeuralNetworkConfig:
 @dataclass
 class TrainingConfig:
     """Configuration for training parameters."""
+
     batch_size: int = 32
     learning_rate: float = 0.001
     weight_decay: float = 1e-4
@@ -69,6 +72,7 @@ class TrainingConfig:
 @dataclass
 class SelfPlayConfig:
     """Configuration for self-play games."""
+
     num_games_per_iteration: int = 100
     max_game_length: int = 400  # Maximum moves per game
     temperature_threshold: int = 30  # Moves before temperature starts to decay
@@ -81,8 +85,11 @@ class SelfPlayConfig:
 @dataclass
 class EvaluationConfig:
     """Configuration for model evaluation."""
+
     num_evaluation_games: int = 100
-    evaluation_opponents: list[str] = field(default_factory=lambda: ["random", "greedy"])
+    evaluation_opponents: list[str] = field(
+        default_factory=lambda: ["random", "greedy"]
+    )
     win_rate_threshold: float = 0.55
     mcts_simulations: int = 500
     use_tournament_mode: bool = False
@@ -92,6 +99,7 @@ class EvaluationConfig:
 @dataclass
 class LoggingConfig:
     """Configuration for logging and monitoring."""
+
     experiment_name: str = "blokus_alphazero"
     log_level: str = "INFO"
     log_dir: str = "logs"
@@ -105,6 +113,7 @@ class LoggingConfig:
 @dataclass
 class SystemConfig:
     """System-level configuration."""
+
     device: str = "auto"  # auto, cpu, cuda, mps
     num_workers: int = 4
     pin_memory: bool = True
@@ -176,7 +185,7 @@ class ConfigManager:
             except Exception as e:
                 raise ConfigurationError(
                     f"Failed to load config file {self.config_file}: {e}",
-                    config_file=str(self.config_file)
+                    config_file=str(self.config_file),
                 )
 
         # Override with environment variables
@@ -202,7 +211,9 @@ class ConfigManager:
             ConfigurationError: If configuration hasn't been loaded
         """
         if self._config is None:
-            raise ConfigurationError("Configuration not loaded. Call load_config() first.")
+            raise ConfigurationError(
+                "Configuration not loaded. Call load_config() first."
+            )
         return self._config
 
     def save_config(self, output_file: str | Path) -> None:
@@ -219,13 +230,13 @@ class ConfigManager:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         try:
-            with open(output_path, 'w') as f:
+            with open(output_path, "w") as f:
                 yaml.dump(config_dict, f, default_flow_style=False, indent=2)
             logger.info(f"Configuration saved to {output_path}")
         except Exception as e:
             raise ConfigurationError(
                 f"Failed to save config to {output_path}: {e}",
-                config_file=str(output_path)
+                config_file=str(output_path),
             )
 
     def _load_from_env(self) -> dict[str, Any]:
@@ -244,7 +255,10 @@ class ConfigManager:
             f"{self._env_prefix}NN_BLOCKS": ("neural_network", "num_res_blocks"),
             f"{self._env_prefix}TRAIN_BATCH_SIZE": ("training", "batch_size"),
             f"{self._env_prefix}TRAIN_LR": ("training", "learning_rate"),
-            f"{self._env_prefix}SELF_PLAY_GAMES": ("self_play", "num_games_per_iteration"),
+            f"{self._env_prefix}SELF_PLAY_GAMES": (
+                "self_play",
+                "num_games_per_iteration",
+            ),
             f"{self._env_prefix}DEVICE": ("system", "device"),
             f"{self._env_prefix}LOG_LEVEL": ("logging", "log_level"),
             f"{self._env_prefix}EXPERIMENT_NAME": ("logging", "experiment_name"),
@@ -269,8 +283,8 @@ class ConfigManager:
             Converted value
         """
         # Try boolean conversion
-        if value.lower() in ('true', 'false'):
-            return value.lower() == 'true'
+        if value.lower() in ("true", "false"):
+            return value.lower() == "true"
 
         # Try integer conversion
         try:
@@ -297,13 +311,13 @@ class ConfigManager:
             Configuration object
         """
         # Extract sub-configurations
-        mcts_dict = config_dict.get('mcts', {})
-        nn_dict = config_dict.get('neural_network', {})
-        training_dict = config_dict.get('training', {})
-        self_play_dict = config_dict.get('self_play', {})
-        evaluation_dict = config_dict.get('evaluation', {})
-        logging_dict = config_dict.get('logging', {})
-        system_dict = config_dict.get('system', {})
+        mcts_dict = config_dict.get("mcts", {})
+        nn_dict = config_dict.get("neural_network", {})
+        training_dict = config_dict.get("training", {})
+        self_play_dict = config_dict.get("self_play", {})
+        evaluation_dict = config_dict.get("evaluation", {})
+        logging_dict = config_dict.get("logging", {})
+        system_dict = config_dict.get("system", {})
 
         return BlokusConfig(
             mcts=MCTSConfig(**mcts_dict),
@@ -313,13 +327,13 @@ class ConfigManager:
             evaluation=EvaluationConfig(**evaluation_dict),
             logging=LoggingConfig(**logging_dict),
             system=SystemConfig(**system_dict),
-            board_size=config_dict.get('board_size', 20),
-            num_players=config_dict.get('num_players', 4),
-            pieces_per_player=config_dict.get('pieces_per_player', 21),
-            action_space_size=config_dict.get('action_space_size', 67201),
-            data_dir=config_dict.get('data_dir', 'data'),
-            model_dir=config_dict.get('model_dir', 'models'),
-            results_dir=config_dict.get('results_dir', 'results'),
+            board_size=config_dict.get("board_size", 20),
+            num_players=config_dict.get("num_players", 4),
+            pieces_per_player=config_dict.get("pieces_per_player", 21),
+            action_space_size=config_dict.get("action_space_size", 67201),
+            data_dir=config_dict.get("data_dir", "data"),
+            model_dir=config_dict.get("model_dir", "models"),
+            results_dir=config_dict.get("results_dir", "results"),
         )
 
     def _config_to_dict(self, config: BlokusConfig) -> dict[str, Any]:
@@ -332,23 +346,25 @@ class ConfigManager:
             Configuration dictionary
         """
         return {
-            'mcts': config.mcts.__dict__,
-            'neural_network': config.neural_network.__dict__,
-            'training': config.training.__dict__,
-            'self_play': config.self_play.__dict__,
-            'evaluation': config.evaluation.__dict__,
-            'logging': config.logging.__dict__,
-            'system': config.system.__dict__,
-            'board_size': config.board_size,
-            'num_players': config.num_players,
-            'pieces_per_player': config.pieces_per_player,
-            'action_space_size': config.action_space_size,
-            'data_dir': config.data_dir,
-            'model_dir': config.model_dir,
-            'results_dir': config.results_dir,
+            "mcts": config.mcts.__dict__,
+            "neural_network": config.neural_network.__dict__,
+            "training": config.training.__dict__,
+            "self_play": config.self_play.__dict__,
+            "evaluation": config.evaluation.__dict__,
+            "logging": config.logging.__dict__,
+            "system": config.system.__dict__,
+            "board_size": config.board_size,
+            "num_players": config.num_players,
+            "pieces_per_player": config.pieces_per_player,
+            "action_space_size": config.action_space_size,
+            "data_dir": config.data_dir,
+            "model_dir": config.model_dir,
+            "results_dir": config.results_dir,
         }
 
-    def _deep_update(self, base_dict: dict[str, Any], update_dict: dict[str, Any]) -> None:
+    def _deep_update(
+        self, base_dict: dict[str, Any], update_dict: dict[str, Any]
+    ) -> None:
         """Deep update dictionary in place.
 
         Args:
@@ -356,7 +372,11 @@ class ConfigManager:
             update_dict: Dictionary with updates
         """
         for key, value in update_dict.items():
-            if key in base_dict and isinstance(base_dict[key], dict) and isinstance(value, dict):
+            if (
+                key in base_dict
+                and isinstance(base_dict[key], dict)
+                and isinstance(value, dict)
+            ):
                 self._deep_update(base_dict[key], value)
             else:
                 base_dict[key] = value
@@ -412,7 +432,7 @@ class ConfigManager:
         if errors:
             raise ConfigurationError(
                 "Configuration validation failed: " + "; ".join(errors),
-                details={"validation_errors": errors}
+                details={"validation_errors": errors},
             )
 
 
@@ -474,21 +494,19 @@ def save_config(output_file: str | Path) -> None:
 # Export public API
 __all__ = [
     # Configuration classes
-    'BlokusConfig',
-    'MCTSConfig',
-    'NeuralNetworkConfig',
-    'TrainingConfig',
-    'SelfPlayConfig',
-    'EvaluationConfig',
-    'LoggingConfig',
-    'SystemConfig',
-
+    "BlokusConfig",
+    "MCTSConfig",
+    "NeuralNetworkConfig",
+    "TrainingConfig",
+    "SelfPlayConfig",
+    "EvaluationConfig",
+    "LoggingConfig",
+    "SystemConfig",
     # Configuration manager
-    'ConfigManager',
-
+    "ConfigManager",
     # Utility functions
-    'get_config_manager',
-    'load_config',
-    'get_config',
-    'save_config',
+    "get_config_manager",
+    "load_config",
+    "get_config",
+    "save_config",
 ]

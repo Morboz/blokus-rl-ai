@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 # Game Environment Interfaces
 # ============================================================================
 
+
 class BlokusGameInterface(ABC):
     """Interface for Blokus game environment."""
 
@@ -155,7 +156,9 @@ class BlokusGameInterface(ABC):
         """Convert action index to Move object."""
         pass
 
-    def get_symmetries(self, state: BoardArray, pi: PolicyArray) -> list[tuple[BoardArray, PolicyArray]]:
+    def get_symmetries(
+        self, state: BoardArray, pi: PolicyArray
+    ) -> list[tuple[BoardArray, PolicyArray]]:
         """
         Get board symmetries for data augmentation.
 
@@ -186,6 +189,7 @@ class BlokusGameInterface(ABC):
 # ============================================================================
 # Neural Network Interfaces
 # ============================================================================
+
 
 class NeuralNetworkInterface(ABC):
     """Interface for AlphaZero neural network."""
@@ -221,7 +225,9 @@ class NeuralNetworkInterface(ABC):
         pass
 
     @abstractmethod
-    def train_step(self, training_data: list[tuple[BoardArray, PolicyArray, float]]) -> dict[str, float]:
+    def train_step(
+        self, training_data: list[tuple[BoardArray, PolicyArray, float]]
+    ) -> dict[str, float]:
         """
         Perform one training step.
 
@@ -265,6 +271,7 @@ class NeuralNetworkInterface(ABC):
 # MCTS Interfaces
 # ============================================================================
 
+
 class MCTSNodeInterface(ABC):
     """Interface for MCTS tree node."""
 
@@ -302,7 +309,13 @@ class MCTSNodeInterface(ABC):
         pass
 
     @abstractmethod
-    def expand(self, action_probabilities: ActionArray, game: BlokusGameInterface, state: BoardArray, player: int) -> None:
+    def expand(
+        self,
+        action_probabilities: ActionArray,
+        game: BlokusGameInterface,
+        state: BoardArray,
+        player: int,
+    ) -> None:
         """Expand node with given action probabilities."""
         pass
 
@@ -331,7 +344,9 @@ class MCTSInterface(ABC):
     """Interface for Monte Carlo Tree Search."""
 
     @abstractmethod
-    def search(self, game: BlokusGameInterface, state: BoardArray, player: int) -> ActionArray:
+    def search(
+        self, game: BlokusGameInterface, state: BoardArray, player: int
+    ) -> ActionArray:
         """
         Run MCTS search and return action probabilities.
 
@@ -373,6 +388,7 @@ class MCTSInterface(ABC):
 # Training Interfaces
 # ============================================================================
 
+
 class TrainingDataBufferInterface(ABC):
     """Interface for training data storage."""
 
@@ -387,7 +403,9 @@ class TrainingDataBufferInterface(ABC):
         pass
 
     @abstractmethod
-    def sample_batch(self, batch_size: int) -> list[tuple[BoardArray, PolicyArray, float]]:
+    def sample_batch(
+        self, batch_size: int
+    ) -> list[tuple[BoardArray, PolicyArray, float]]:
         """Sample random batch from buffer."""
         pass
 
@@ -421,7 +439,12 @@ class SelfPlayInterface(ABC):
     """Interface for self-play game generation."""
 
     @abstractmethod
-    def play_game(self, game: BlokusGameInterface, neural_network: NeuralNetworkInterface, mcts: MCTSInterface) -> list[tuple[BoardArray, PolicyArray, float]]:
+    def play_game(
+        self,
+        game: BlokusGameInterface,
+        neural_network: NeuralNetworkInterface,
+        mcts: MCTSInterface,
+    ) -> list[tuple[BoardArray, PolicyArray, float]]:
         """
         Play a single self-play game.
 
@@ -436,7 +459,9 @@ class SelfPlayInterface(ABC):
         pass
 
     @abstractmethod
-    def generate_games(self, num_games: int) -> list[tuple[BoardArray, PolicyArray, float]]:
+    def generate_games(
+        self, num_games: int
+    ) -> list[tuple[BoardArray, PolicyArray, float]]:
         """
         Generate multiple self-play games.
 
@@ -458,11 +483,14 @@ class SelfPlayInterface(ABC):
 # Evaluation Interfaces
 # ============================================================================
 
+
 class EvaluatorInterface(ABC):
     """Interface for model evaluation."""
 
     @abstractmethod
-    def evaluate_model(self, model: NeuralNetworkInterface, opponents: list[str], num_games: int) -> dict[str, float]:
+    def evaluate_model(
+        self, model: NeuralNetworkInterface, opponents: list[str], num_games: int
+    ) -> dict[str, float]:
         """
         Evaluate model against opponents.
 
@@ -499,26 +527,35 @@ class EvaluatorInterface(ABC):
 # Storage Interfaces
 # ============================================================================
 
+
 class StorageInterface(ABC):
     """Interface for data storage operations."""
 
     @abstractmethod
-    def save_training_data(self, data: list[tuple[BoardArray, PolicyArray, float]], filepath: str) -> None:
+    def save_training_data(
+        self, data: list[tuple[BoardArray, PolicyArray, float]], filepath: str
+    ) -> None:
         """Save training data to file."""
         pass
 
     @abstractmethod
-    def load_training_data(self, filepath: str) -> list[tuple[BoardArray, PolicyArray, float]]:
+    def load_training_data(
+        self, filepath: str
+    ) -> list[tuple[BoardArray, PolicyArray, float]]:
         """Load training data from file."""
         pass
 
     @abstractmethod
-    def save_model_checkpoint(self, model: NeuralNetworkInterface, metrics: dict[str, Any], filepath: str) -> None:
+    def save_model_checkpoint(
+        self, model: NeuralNetworkInterface, metrics: dict[str, Any], filepath: str
+    ) -> None:
         """Save model checkpoint with metadata."""
         pass
 
     @abstractmethod
-    def load_model_checkpoint(self, filepath: str) -> tuple[NeuralNetworkInterface, dict[str, Any]]:
+    def load_model_checkpoint(
+        self, filepath: str
+    ) -> tuple[NeuralNetworkInterface, dict[str, Any]]:
         """Load model checkpoint with metadata."""
         pass
 
@@ -536,6 +573,7 @@ class StorageInterface(ABC):
 # ============================================================================
 # Base Implementations (Partial)
 # ============================================================================
+
 
 class BaseBlokusGame(BlokusGameInterface):
     """Base implementation of Blokus game interface."""
@@ -590,7 +628,13 @@ class BaseNeuralNetwork(NeuralNetworkInterface):
 class BaseMCTSNode(MCTSNodeInterface):
     """Base implementation of MCTS node interface."""
 
-    def __init__(self, state: BoardArray, player: int, parent: BaseMCTSNode | None = None, action: int | None = None):
+    def __init__(
+        self,
+        state: BoardArray,
+        player: int,
+        parent: BaseMCTSNode | None = None,
+        action: int | None = None,
+    ):
         """Initialize base MCTS node."""
         self._state = state.copy()
         self._player = player
@@ -632,25 +676,20 @@ class BaseMCTSNode(MCTSNodeInterface):
 # Export public API
 __all__ = [
     # Game interfaces
-    'BlokusGameInterface',
-    'BaseBlokusGame',
-
+    "BlokusGameInterface",
+    "BaseBlokusGame",
     # Neural network interfaces
-    'NeuralNetworkInterface',
-    'BaseNeuralNetwork',
-
+    "NeuralNetworkInterface",
+    "BaseNeuralNetwork",
     # MCTS interfaces
-    'MCTSNodeInterface',
-    'MCTSInterface',
-    'BaseMCTSNode',
-
+    "MCTSNodeInterface",
+    "MCTSInterface",
+    "BaseMCTSNode",
     # Training interfaces
-    'TrainingDataBufferInterface',
-    'SelfPlayInterface',
-
+    "TrainingDataBufferInterface",
+    "SelfPlayInterface",
     # Evaluation interfaces
-    'EvaluatorInterface',
-
+    "EvaluatorInterface",
     # Storage interfaces
-    'StorageInterface',
+    "StorageInterface",
 ]

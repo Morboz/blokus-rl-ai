@@ -21,8 +21,10 @@ import numpy.typing as npt
 # Core Enums
 # ============================================================================
 
+
 class PlayerColor(IntEnum):
     """Represents the four player colors in Blokus."""
+
     BLUE = 0
     YELLOW = 1
     RED = 2
@@ -96,11 +98,12 @@ class PieceType(IntEnum):
 
     def get_name(self) -> str:
         """Get human-readable name for the piece."""
-        return self.name.replace('_', ' ').title()
+        return self.name.replace("_", " ").title()
 
 
 class Direction(Enum):
     """Represents the four cardinal directions."""
+
     NORTH = (0, -1)
     SOUTH = (0, 1)
     EAST = (1, 0)
@@ -124,10 +127,11 @@ class Direction(Enum):
 
 class Rotation(IntEnum):
     """Represents piece rotation in 90-degree increments."""
-    ROTATION_0 = 0      # No rotation
-    ROTATION_90 = 1     # 90 degrees clockwise
-    ROTATION_180 = 2    # 180 degrees
-    ROTATION_270 = 3    # 270 degrees clockwise (or 90 CCW)
+
+    ROTATION_0 = 0  # No rotation
+    ROTATION_90 = 1  # 90 degrees clockwise
+    ROTATION_180 = 2  # 180 degrees
+    ROTATION_270 = 3  # 270 degrees clockwise (or 90 CCW)
 
     @classmethod
     def from_degrees(cls, degrees: int) -> Rotation:
@@ -140,7 +144,7 @@ class Rotation(IntEnum):
             0: cls.ROTATION_0,
             90: cls.ROTATION_90,
             180: cls.ROTATION_180,
-            270: cls.ROTATION_270
+            270: cls.ROTATION_270,
         }
 
         if degrees_normalized not in rotation_map:
@@ -159,12 +163,14 @@ class Rotation(IntEnum):
 
 class MoveType(Enum):
     """Type of move in Blokus."""
+
     PLACE_PIECE = "place_piece"
     PASS = "pass"
 
 
 class GamePhase(Enum):
     """Phase of the game."""
+
     PLACEMENT = "placement"  # Normal piece placement phase
     GAME_OVER = "game_over"  # Game has ended
 
@@ -173,9 +179,11 @@ class GamePhase(Enum):
 # Base Coordinate and Position Types
 # ============================================================================
 
+
 @dataclass(frozen=True)
 class Coordinate:
     """Represents a board coordinate (row, col)."""
+
     row: int
     col: int
 
@@ -205,7 +213,12 @@ class Coordinate:
         if diagonal:
             directions = list(Direction)
         else:
-            directions = [Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST]
+            directions = [
+                Direction.NORTH,
+                Direction.SOUTH,
+                Direction.EAST,
+                Direction.WEST,
+            ]
 
         return [self.offset_by_direction(d) for d in directions]
 
@@ -230,6 +243,7 @@ class Coordinate:
 @dataclass(frozen=True)
 class Position:
     """Represents a piece placement position with rotation and reflection."""
+
     coordinate: Coordinate
     rotation: Rotation = Rotation.ROTATION_0
     reflection: bool = False  # True for reflected/flipped piece
@@ -260,6 +274,7 @@ class Position:
 # ============================================================================
 # Move Types
 # ============================================================================
+
 
 @dataclass(frozen=True)
 class Move:
@@ -327,7 +342,7 @@ class Move:
             raise ValueError(f"Coordinate out of bounds: ({row}, {col})")
 
         # Calculate action index
-        rotation_reflection_index = (rotation_index * 2 + reflection_index)
+        rotation_reflection_index = rotation_index * 2 + reflection_index
         position_index = rotation_reflection_index * 20 * 20 + row * 20 + col
         action_index = 1 + piece_id * 8 * 20 * 20 + position_index
 
@@ -368,13 +383,15 @@ class Move:
             raise ValueError(f"Invalid piece_id from action index: {piece_id}")
 
         coordinate = Coordinate(row=row, col=col)
-        position = Position(coordinate=coordinate, rotation=rotation, reflection=reflection)
+        position = Position(
+            coordinate=coordinate, rotation=rotation, reflection=reflection
+        )
 
         return cls(
             player_id=player_id,
             move_type=MoveType.PLACE_PIECE,
             piece_id=piece_id,
-            position=position
+            position=position,
         )
 
     def __str__(self) -> str:
@@ -428,6 +445,7 @@ GameStateDict = dict[str, Any]
 # Utility Functions
 # ============================================================================
 
+
 def create_initial_player_pieces() -> PlayerPieceSet:
     """Create initial set of available pieces for a player."""
     return set(range(NUM_PIECES_PER_PLAYER))
@@ -457,6 +475,7 @@ def get_player_color_from_index(player_index: int) -> PlayerColor:
 # Validation Functions
 # ============================================================================
 
+
 def validate_coordinate(coord: Coordinate, board_size: int = BOARD_SIZE) -> bool:
     """Validate coordinate is within board bounds."""
     return coord.is_valid_for_board(board_size)
@@ -483,9 +502,11 @@ def validate_move_structure(move: Move) -> bool:
         if move.is_pass():
             return move.piece_id is None and move.position is None
         elif move.is_piece_placement():
-            return (move.piece_id is not None and
-                   move.position is not None and
-                   validate_piece_id(move.piece_id))
+            return (
+                move.piece_id is not None
+                and move.position is not None
+                and validate_piece_id(move.piece_id)
+            )
         return False
     except Exception:
         return False
@@ -494,49 +515,44 @@ def validate_move_structure(move: Move) -> bool:
 # Export public API
 __all__ = [
     # Enums
-    'PlayerColor',
-    'PieceType',
-    'Direction',
-    'Rotation',
-    'MoveType',
-    'GamePhase',
-
+    "PlayerColor",
+    "PieceType",
+    "Direction",
+    "Rotation",
+    "MoveType",
+    "GamePhase",
     # Data classes
-    'Coordinate',
-    'Position',
-    'Move',
-
+    "Coordinate",
+    "Position",
+    "Move",
     # Type aliases
-    'BoardArray',
-    'PolicyArray',
-    'ActionArray',
-    'PlayerPieceSet',
-    'ScoreList',
-    'MoveList',
-    'LegalMoves',
-    'TrainingSampleTuple',
-    'GameStateDict',
-
+    "BoardArray",
+    "PolicyArray",
+    "ActionArray",
+    "PlayerPieceSet",
+    "ScoreList",
+    "MoveList",
+    "LegalMoves",
+    "TrainingSampleTuple",
+    "GameStateDict",
     # Constants
-    'BOARD_SIZE',
-    'NUM_PLAYERS',
-    'NUM_PIECES_PER_PLAYER',
-    'TOTAL_PIECES',
-    'ACTION_SPACE_SIZE',
-    'PASS_ACTION_INDEX',
-    'PIECE_SHAPES',
-
+    "BOARD_SIZE",
+    "NUM_PLAYERS",
+    "NUM_PIECES_PER_PLAYER",
+    "TOTAL_PIECES",
+    "ACTION_SPACE_SIZE",
+    "PASS_ACTION_INDEX",
+    "PIECE_SHAPES",
     # Utility functions
-    'create_initial_player_pieces',
-    'create_initial_scores',
-    'is_valid_action_index',
-    'get_piece_type_from_index',
-    'get_player_color_from_index',
-
+    "create_initial_player_pieces",
+    "create_initial_scores",
+    "is_valid_action_index",
+    "get_piece_type_from_index",
+    "get_player_color_from_index",
     # Validation functions
-    'validate_coordinate',
-    'validate_player_id',
-    'validate_piece_id',
-    'validate_rotation',
-    'validate_move_structure',
+    "validate_coordinate",
+    "validate_player_id",
+    "validate_piece_id",
+    "validate_rotation",
+    "validate_move_structure",
 ]

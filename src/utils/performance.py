@@ -22,12 +22,14 @@ import psutil
 
 try:
     import torch
+
     TORCH_AVAILABLE = True
 except ImportError:
     TORCH_AVAILABLE = False
 
 try:
     import numpy as np
+
     NUMPY_AVAILABLE = True
 except ImportError:
     NUMPY_AVAILABLE = False
@@ -41,9 +43,11 @@ logger = logging.getLogger(__name__)
 # Performance Data Structures
 # ============================================================================
 
+
 @dataclass
 class ResourceMetrics:
     """System resource utilization metrics."""
+
     timestamp: datetime
     cpu_percent: float
     memory_percent: float
@@ -57,21 +61,22 @@ class ResourceMetrics:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for serialization."""
         return {
-            'timestamp': self.timestamp.isoformat(),
-            'cpu_percent': self.cpu_percent,
-            'memory_percent': self.memory_percent,
-            'memory_used_mb': self.memory_used_mb,
-            'memory_available_mb': self.memory_available_mb,
-            'disk_usage_percent': self.disk_usage_percent,
-            'gpu_utilization': self.gpu_utilization,
-            'gpu_memory_used_mb': self.gpu_memory_used_mb,
-            'gpu_memory_total_mb': self.gpu_memory_total_mb
+            "timestamp": self.timestamp.isoformat(),
+            "cpu_percent": self.cpu_percent,
+            "memory_percent": self.memory_percent,
+            "memory_used_mb": self.memory_used_mb,
+            "memory_available_mb": self.memory_available_mb,
+            "disk_usage_percent": self.disk_usage_percent,
+            "gpu_utilization": self.gpu_utilization,
+            "gpu_memory_used_mb": self.gpu_memory_used_mb,
+            "gpu_memory_total_mb": self.gpu_memory_total_mb,
         }
 
 
 @dataclass
 class TrainingMetrics:
     """Training performance metrics."""
+
     step: int
     epoch: int
     loss: float
@@ -87,23 +92,24 @@ class TrainingMetrics:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for serialization."""
         return {
-            'step': self.step,
-            'epoch': self.epoch,
-            'loss': self.loss,
-            'policy_loss': self.policy_loss,
-            'value_loss': self.value_loss,
-            'learning_rate': self.learning_rate,
-            'batch_time': self.batch_time,
-            'throughput_samples_per_sec': self.throughput_samples_per_sec,
-            'model_size_mb': self.model_size_mb,
-            'gradient_norm': self.gradient_norm,
-            'timestamp': self.timestamp.isoformat()
+            "step": self.step,
+            "epoch": self.epoch,
+            "loss": self.loss,
+            "policy_loss": self.policy_loss,
+            "value_loss": self.value_loss,
+            "learning_rate": self.learning_rate,
+            "batch_time": self.batch_time,
+            "throughput_samples_per_sec": self.throughput_samples_per_sec,
+            "model_size_mb": self.model_size_mb,
+            "gradient_norm": self.gradient_norm,
+            "timestamp": self.timestamp.isoformat(),
         }
 
 
 @dataclass
 class MCTSMetrics:
     """MCTS performance metrics."""
+
     num_simulations: int
     search_time_seconds: float
     simulations_per_second: float
@@ -117,21 +123,22 @@ class MCTSMetrics:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for serialization."""
         return {
-            'num_simulations': self.num_simulations,
-            'search_time_seconds': self.search_time_seconds,
-            'simulations_per_second': self.simulations_per_second,
-            'tree_depth': self.tree_depth,
-            'tree_size': self.tree_size,
-            'exploration_ratio': self.exploration_ratio,
-            'best_action_confidence': self.best_action_confidence,
-            'cache_hit_rate': self.cache_hit_rate,
-            'timestamp': self.timestamp.isoformat()
+            "num_simulations": self.num_simulations,
+            "search_time_seconds": self.search_time_seconds,
+            "simulations_per_second": self.simulations_per_second,
+            "tree_depth": self.tree_depth,
+            "tree_size": self.tree_size,
+            "exploration_ratio": self.exploration_ratio,
+            "best_action_confidence": self.best_action_confidence,
+            "cache_hit_rate": self.cache_hit_rate,
+            "timestamp": self.timestamp.isoformat(),
         }
 
 
 @dataclass
 class GameMetrics:
     """Game performance metrics."""
+
     game_id: str
     total_moves: int
     game_duration_seconds: float
@@ -146,22 +153,23 @@ class GameMetrics:
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary for serialization."""
         return {
-            'game_id': self.game_id,
-            'total_moves': self.total_moves,
-            'game_duration_seconds': self.game_duration_seconds,
-            'avg_move_time_seconds': self.avg_move_time_seconds,
-            'avg_branching_factor': self.avg_branching_factor,
-            'final_scores': self.final_scores,
-            'winner': self.winner,
-            'pieces_placed_per_player': self.pieces_placed_per_player,
-            'board_coverage_percent': self.board_coverage_percent,
-            'timestamp': self.timestamp.isoformat()
+            "game_id": self.game_id,
+            "total_moves": self.total_moves,
+            "game_duration_seconds": self.game_duration_seconds,
+            "avg_move_time_seconds": self.avg_move_time_seconds,
+            "avg_branching_factor": self.avg_branching_factor,
+            "final_scores": self.final_scores,
+            "winner": self.winner,
+            "pieces_placed_per_player": self.pieces_placed_per_player,
+            "board_coverage_percent": self.board_coverage_percent,
+            "timestamp": self.timestamp.isoformat(),
         }
 
 
 # ============================================================================
 # Resource Monitor
 # ============================================================================
+
 
 class ResourceMonitor:
     """Monitor system resources in real-time."""
@@ -220,7 +228,7 @@ class ResourceMonitor:
         # CPU and memory
         cpu_percent = psutil.cpu_percent(interval=None)
         memory = psutil.virtual_memory()
-        disk = psutil.disk_usage('/')
+        disk = psutil.disk_usage("/")
 
         # GPU metrics (if available)
         gpu_utilization = None
@@ -230,7 +238,9 @@ class ResourceMonitor:
         if TORCH_AVAILABLE and torch.cuda.is_available():
             gpu_utilization = torch.cuda.utilization()
             gpu_memory_used_mb = torch.cuda.memory_allocated() / (1024 * 1024)
-            gpu_memory_total_mb = torch.cuda.get_device_properties(0).total_memory / (1024 * 1024)
+            gpu_memory_total_mb = torch.cuda.get_device_properties(0).total_memory / (
+                1024 * 1024
+            )
 
         return ResourceMetrics(
             timestamp=datetime.now(),
@@ -241,14 +251,16 @@ class ResourceMonitor:
             disk_usage_percent=disk.percent,
             gpu_utilization=gpu_utilization,
             gpu_memory_used_mb=gpu_memory_used_mb,
-            gpu_memory_total_mb=gpu_memory_total_mb
+            gpu_memory_total_mb=gpu_memory_total_mb,
         )
 
     def get_current_metrics(self) -> ResourceMetrics | None:
         """Get most recent metrics."""
         return self.metrics_buffer[-1] if self.metrics_buffer else None
 
-    def get_metrics_history(self, duration_minutes: float | None = None) -> list[ResourceMetrics]:
+    def get_metrics_history(
+        self, duration_minutes: float | None = None
+    ) -> list[ResourceMetrics]:
         """Get metrics history.
 
         Args:
@@ -263,7 +275,9 @@ class ResourceMonitor:
         cutoff_time = datetime.now() - timedelta(minutes=duration_minutes)
         return [m for m in self.metrics_buffer if m.timestamp >= cutoff_time]
 
-    def get_average_metrics(self, duration_minutes: float = 5.0) -> dict[str, float] | None:
+    def get_average_metrics(
+        self, duration_minutes: float = 5.0
+    ) -> dict[str, float] | None:
         """Get average metrics over time window.
 
         Args:
@@ -277,24 +291,37 @@ class ResourceMonitor:
             return None
 
         avg_metrics = {
-            'cpu_percent': sum(m.cpu_percent for m in recent_metrics) / len(recent_metrics),
-            'memory_percent': sum(m.memory_percent for m in recent_metrics) / len(recent_metrics),
-            'memory_used_mb': sum(m.memory_used_mb for m in recent_metrics) / len(recent_metrics),
-            'disk_usage_percent': recent_metrics[-1].disk_usage_percent,  # Disk usage doesn't change much
+            "cpu_percent": sum(m.cpu_percent for m in recent_metrics)
+            / len(recent_metrics),
+            "memory_percent": sum(m.memory_percent for m in recent_metrics)
+            / len(recent_metrics),
+            "memory_used_mb": sum(m.memory_used_mb for m in recent_metrics)
+            / len(recent_metrics),
+            "disk_usage_percent": recent_metrics[
+                -1
+            ].disk_usage_percent,  # Disk usage doesn't change much
         }
 
         # GPU metrics if available
-        gpu_utils = [m.gpu_utilization for m in recent_metrics if m.gpu_utilization is not None]
+        gpu_utils = [
+            m.gpu_utilization for m in recent_metrics if m.gpu_utilization is not None
+        ]
         if gpu_utils:
-            avg_metrics['gpu_utilization'] = sum(gpu_utils) / len(gpu_utils)
+            avg_metrics["gpu_utilization"] = sum(gpu_utils) / len(gpu_utils)
 
-        gpu_memory = [m.gpu_memory_used_mb for m in recent_metrics if m.gpu_memory_used_mb is not None]
+        gpu_memory = [
+            m.gpu_memory_used_mb
+            for m in recent_metrics
+            if m.gpu_memory_used_mb is not None
+        ]
         if gpu_memory:
-            avg_metrics['gpu_memory_used_mb'] = sum(gpu_memory) / len(gpu_memory)
+            avg_metrics["gpu_memory_used_mb"] = sum(gpu_memory) / len(gpu_memory)
 
         return avg_metrics
 
-    def check_resource_limits(self, max_cpu: float = 90.0, max_memory: float = 90.0) -> dict[str, bool]:
+    def check_resource_limits(
+        self, max_cpu: float = 90.0, max_memory: float = 90.0
+    ) -> dict[str, bool]:
         """Check if resource usage exceeds limits.
 
         Args:
@@ -309,15 +336,17 @@ class ResourceMonitor:
             return {}
 
         return {
-            'cpu_exceeded': current.cpu_percent > max_cpu,
-            'memory_exceeded': current.memory_percent > max_memory,
-            'disk_exceeded': current.disk_usage_percent > 95.0,  # High threshold for disk
+            "cpu_exceeded": current.cpu_percent > max_cpu,
+            "memory_exceeded": current.memory_percent > max_memory,
+            "disk_exceeded": current.disk_usage_percent
+            > 95.0,  # High threshold for disk
         }
 
 
 # ============================================================================
 # Performance Profiler
 # ============================================================================
+
 
 class PerformanceProfiler:
     """Context manager for profiling performance of code blocks."""
@@ -344,9 +373,11 @@ class PerformanceProfiler:
 
         if self.detailed:
             # Collect detailed start metrics
-            self.metrics['start_cpu'] = psutil.cpu_percent(interval=None)
+            self.metrics["start_cpu"] = psutil.cpu_percent(interval=None)
             if TORCH_AVAILABLE and torch.cuda.is_available():
-                self.metrics['start_gpu_memory'] = torch.cuda.memory_allocated() / (1024 * 1024)
+                self.metrics["start_gpu_memory"] = torch.cuda.memory_allocated() / (
+                    1024 * 1024
+                )
 
         return self
 
@@ -359,26 +390,32 @@ class PerformanceProfiler:
         duration = self.end_time - self.start_time
         memory_delta = self.end_memory - self.start_memory
 
-        self.metrics.update({
-            'name': self.name,
-            'duration_seconds': duration,
-            'memory_delta_mb': memory_delta,
-            'start_memory_mb': self.start_memory,
-            'end_memory_mb': self.end_memory,
-            'timestamp': datetime.now().isoformat()
-        })
+        self.metrics.update(
+            {
+                "name": self.name,
+                "duration_seconds": duration,
+                "memory_delta_mb": memory_delta,
+                "start_memory_mb": self.start_memory,
+                "end_memory_mb": self.end_memory,
+                "timestamp": datetime.now().isoformat(),
+            }
+        )
 
         if self.detailed:
             # Collect detailed end metrics
-            self.metrics['end_cpu'] = psutil.cpu_percent(interval=None)
+            self.metrics["end_cpu"] = psutil.cpu_percent(interval=None)
             if TORCH_AVAILABLE and torch.cuda.is_available():
-                self.metrics['end_gpu_memory'] = torch.cuda.memory_allocated() / (1024 * 1024)
-                self.metrics['gpu_memory_delta_mb'] = (
-                    self.metrics['end_gpu_memory'] - self.metrics.get('start_gpu_memory', 0)
+                self.metrics["end_gpu_memory"] = torch.cuda.memory_allocated() / (
+                    1024 * 1024
                 )
+                self.metrics["gpu_memory_delta_mb"] = self.metrics[
+                    "end_gpu_memory"
+                ] - self.metrics.get("start_gpu_memory", 0)
 
         # Log results
-        logger.info(f"Performance profile [{self.name}]: {duration:.3f}s, {memory_delta:+.1f}MB")
+        logger.info(
+            f"Performance profile [{self.name}]: {duration:.3f}s, {memory_delta:+.1f}MB"
+        )
 
     def get_metrics(self) -> dict[str, Any]:
         """Get collected metrics."""
@@ -388,6 +425,7 @@ class PerformanceProfiler:
 # ============================================================================
 # Metrics Collector
 # ============================================================================
+
 
 class MetricsCollector:
     """Centralized metrics collection and aggregation."""
@@ -408,10 +446,10 @@ class MetricsCollector:
 
         # Performance targets from research
         self.performance_targets = {
-            'mcts_simulations_per_second': 1000,
-            'self_play_games_per_hour': 1000,
-            'max_move_time_seconds': 1.0,
-            'max_memory_usage_mb': 8192,  # 8GB
+            "mcts_simulations_per_second": 1000,
+            "self_play_games_per_hour": 1000,
+            "max_move_time_seconds": 1.0,
+            "max_memory_usage_mb": 8192,  # 8GB
         }
 
     def record_training_metrics(self, metrics: TrainingMetrics) -> None:
@@ -428,7 +466,9 @@ class MetricsCollector:
         """Record game metrics."""
         self.game_metrics.append(metrics)
 
-    def record_custom_metric(self, name: str, value: Any, timestamp: datetime | None = None) -> None:
+    def record_custom_metric(
+        self, name: str, value: Any, timestamp: datetime | None = None
+    ) -> None:
         """Record custom metric.
 
         Args:
@@ -437,19 +477,21 @@ class MetricsCollector:
             timestamp: Optional timestamp
         """
         metric_data = {
-            'value': value,
-            'timestamp': (timestamp or datetime.now()).isoformat()
+            "value": value,
+            "timestamp": (timestamp or datetime.now()).isoformat(),
         }
         self.custom_metrics[name].append(metric_data)
 
     def _check_training_performance(self, metrics: TrainingMetrics) -> None:
         """Check if training meets performance targets."""
         if metrics.throughput_samples_per_sec < 100:  # Arbitrary threshold
-            logger.warning(f"Low training throughput: {metrics.throughput_samples_per_sec:.1f} samples/sec")
+            logger.warning(
+                f"Low training throughput: {metrics.throughput_samples_per_sec:.1f} samples/sec"
+            )
 
     def _check_mcts_performance(self, metrics: MCTSMetrics) -> None:
         """Check if MCTS meets performance targets."""
-        target_sim_per_sec = self.performance_targets['mcts_simulations_per_second']
+        target_sim_per_sec = self.performance_targets["mcts_simulations_per_second"]
         if metrics.simulations_per_second < target_sim_per_sec:
             logger.warning(
                 f"MCTS below target: {metrics.simulations_per_second:.1f} < {target_sim_per_sec} sim/sec"
@@ -458,44 +500,62 @@ class MetricsCollector:
     def get_performance_summary(self) -> dict[str, Any]:
         """Get comprehensive performance summary."""
         summary = {
-            'timestamp': datetime.now().isoformat(),
-            'performance_targets': self.performance_targets
+            "timestamp": datetime.now().isoformat(),
+            "performance_targets": self.performance_targets,
         }
 
         # Training summary
         if self.training_metrics:
             recent_training = self.training_metrics[-100:]  # Last 100 metrics
-            summary['training'] = {
-                'total_steps': len(self.training_metrics),
-                'recent_avg_loss': sum(m.loss for m in recent_training) / len(recent_training),
-                'recent_avg_throughput': sum(m.throughput_samples_per_sec for m in recent_training) / len(recent_training),
-                'latest_step': self.training_metrics[-1].step,
-                'latest_lr': self.training_metrics[-1].learning_rate
+            summary["training"] = {
+                "total_steps": len(self.training_metrics),
+                "recent_avg_loss": sum(m.loss for m in recent_training)
+                / len(recent_training),
+                "recent_avg_throughput": sum(
+                    m.throughput_samples_per_sec for m in recent_training
+                )
+                / len(recent_training),
+                "latest_step": self.training_metrics[-1].step,
+                "latest_lr": self.training_metrics[-1].learning_rate,
             }
 
         # MCTS summary
         if self.mcts_metrics:
             recent_mcts = self.mcts_metrics[-100:]  # Last 100 metrics
-            summary['mcts'] = {
-                'total_searches': len(self.mcts_metrics),
-                'recent_avg_simulations_per_sec': sum(m.simulations_per_second for m in recent_mcts) / len(recent_mcts),
-                'recent_avg_search_time': sum(m.search_time_seconds for m in recent_mcts) / len(recent_mcts),
-                'target_met': recent_mcts[-1].simulations_per_second >= self.performance_targets['mcts_simulations_per_second']
+            summary["mcts"] = {
+                "total_searches": len(self.mcts_metrics),
+                "recent_avg_simulations_per_sec": sum(
+                    m.simulations_per_second for m in recent_mcts
+                )
+                / len(recent_mcts),
+                "recent_avg_search_time": sum(
+                    m.search_time_seconds for m in recent_mcts
+                )
+                / len(recent_mcts),
+                "target_met": recent_mcts[-1].simulations_per_second
+                >= self.performance_targets["mcts_simulations_per_second"],
             }
 
         # Game summary
         if self.game_metrics:
             recent_games = self.game_metrics[-50:]  # Last 50 games
-            summary['games'] = {
-                'total_games': len(self.game_metrics),
-                'recent_avg_moves': sum(m.total_moves for m in recent_games) / len(recent_games),
-                'recent_avg_duration': sum(m.game_duration_seconds for m in recent_games) / len(recent_games),
-                'recent_avg_coverage': sum(m.board_coverage_percent for m in recent_games) / len(recent_games)
+            summary["games"] = {
+                "total_games": len(self.game_metrics),
+                "recent_avg_moves": sum(m.total_moves for m in recent_games)
+                / len(recent_games),
+                "recent_avg_duration": sum(
+                    m.game_duration_seconds for m in recent_games
+                )
+                / len(recent_games),
+                "recent_avg_coverage": sum(
+                    m.board_coverage_percent for m in recent_games
+                )
+                / len(recent_games),
             }
 
         # Custom metrics summary
         if self.custom_metrics:
-            summary['custom_metrics'] = {
+            summary["custom_metrics"] = {
                 name: len(values) for name, values in self.custom_metrics.items()
             }
 
@@ -517,15 +577,19 @@ class MetricsCollector:
         filepath = self.storage_dir / filename
 
         metrics_data = {
-            'summary': self.get_performance_summary(),
-            'training_metrics': [m.to_dict() for m in self.training_metrics[-1000:]],  # Last 1000
-            'mcts_metrics': [m.to_dict() for m in self.mcts_metrics[-1000:]],  # Last 1000
-            'game_metrics': [m.to_dict() for m in self.game_metrics[-500:]],  # Last 500
-            'custom_metrics': dict(self.custom_metrics)
+            "summary": self.get_performance_summary(),
+            "training_metrics": [
+                m.to_dict() for m in self.training_metrics[-1000:]
+            ],  # Last 1000
+            "mcts_metrics": [
+                m.to_dict() for m in self.mcts_metrics[-1000:]
+            ],  # Last 1000
+            "game_metrics": [m.to_dict() for m in self.game_metrics[-500:]],  # Last 500
+            "custom_metrics": dict(self.custom_metrics),
         }
 
         try:
-            with open(filepath, 'w') as f:
+            with open(filepath, "w") as f:
                 json.dump(metrics_data, f, indent=2)
 
             logger.info(f"Saved metrics to {filepath}")
@@ -540,9 +604,15 @@ class MetricsCollector:
         Args:
             keep_recent: Number of recent metrics to keep
         """
-        self.training_metrics = self.training_metrics[-keep_recent:] if self.training_metrics else []
-        self.mcts_metrics = self.mcts_metrics[-keep_recent:] if self.mcts_metrics else []
-        self.game_metrics = self.game_metrics[-keep_recent:] if self.game_metrics else []
+        self.training_metrics = (
+            self.training_metrics[-keep_recent:] if self.training_metrics else []
+        )
+        self.mcts_metrics = (
+            self.mcts_metrics[-keep_recent:] if self.mcts_metrics else []
+        )
+        self.game_metrics = (
+            self.game_metrics[-keep_recent:] if self.game_metrics else []
+        )
 
         for name in self.custom_metrics:
             if len(self.custom_metrics[name]) > keep_recent:
@@ -555,6 +625,7 @@ class MetricsCollector:
 # Utility Functions
 # ============================================================================
 
+
 def profile_performance(name: str, detailed: bool = False) -> Callable:
     """Decorator for profiling function performance.
 
@@ -565,11 +636,14 @@ def profile_performance(name: str, detailed: bool = False) -> Callable:
     Returns:
         Decorated function
     """
+
     def decorator(func: Callable) -> Callable:
         def wrapper(*args, **kwargs):
             with PerformanceProfiler(f"{name}.{func.__name__}", detailed) as profiler:
                 return func(*args, **kwargs)
+
         return wrapper
+
     return decorator
 
 
@@ -587,23 +661,26 @@ def check_memory_usage(threshold_mb: float = 8192) -> dict[str, float]:
     process_memory = process.memory_info()
 
     memory_info = {
-        'system_total_mb': memory.total / (1024 * 1024),
-        'system_available_mb': memory.available / (1024 * 1024),
-        'system_used_mb': memory.used / (1024 * 1024),
-        'system_percent': memory.percent,
-        'process_rss_mb': process_memory.rss / (1024 * 1024),
-        'process_vms_mb': process_memory.vms / (1024 * 1024),
-        'threshold_mb': threshold_mb,
-        'threshold_exceeded': memory.percent > (threshold_mb / memory.total * 100)
+        "system_total_mb": memory.total / (1024 * 1024),
+        "system_available_mb": memory.available / (1024 * 1024),
+        "system_used_mb": memory.used / (1024 * 1024),
+        "system_percent": memory.percent,
+        "process_rss_mb": process_memory.rss / (1024 * 1024),
+        "process_vms_mb": process_memory.vms / (1024 * 1024),
+        "threshold_mb": threshold_mb,
+        "threshold_exceeded": memory.percent > (threshold_mb / memory.total * 100),
     }
 
     # GPU memory if available
     if TORCH_AVAILABLE and torch.cuda.is_available():
-        memory_info.update({
-            'gpu_allocated_mb': torch.cuda.memory_allocated() / (1024 * 1024),
-            'gpu_reserved_mb': torch.cuda.memory_reserved() / (1024 * 1024),
-            'gpu_total_mb': torch.cuda.get_device_properties(0).total_memory / (1024 * 1024)
-        })
+        memory_info.update(
+            {
+                "gpu_allocated_mb": torch.cuda.memory_allocated() / (1024 * 1024),
+                "gpu_reserved_mb": torch.cuda.memory_reserved() / (1024 * 1024),
+                "gpu_total_mb": torch.cuda.get_device_properties(0).total_memory
+                / (1024 * 1024),
+            }
+        )
 
     return memory_info
 
@@ -628,18 +705,16 @@ def time_function_call(func: Callable, *args, **kwargs) -> Tuple[Any, float]:
 # Export public API
 __all__ = [
     # Data structures
-    'ResourceMetrics',
-    'TrainingMetrics',
-    'MCTSMetrics',
-    'GameMetrics',
-
+    "ResourceMetrics",
+    "TrainingMetrics",
+    "MCTSMetrics",
+    "GameMetrics",
     # Monitoring classes
-    'ResourceMonitor',
-    'PerformanceProfiler',
-    'MetricsCollector',
-
+    "ResourceMonitor",
+    "PerformanceProfiler",
+    "MetricsCollector",
     # Utility functions
-    'profile_performance',
-    'check_memory_usage',
-    'time_function_call',
+    "profile_performance",
+    "check_memory_usage",
+    "time_function_call",
 ]
