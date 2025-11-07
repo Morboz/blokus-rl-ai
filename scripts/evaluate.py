@@ -5,8 +5,10 @@ Model evaluation script for Blokus AlphaZero AI
 
 import argparse
 import sys
-import yaml
 from pathlib import Path
+
+import yaml
+
 
 def load_config(config_path: str) -> dict:
     """Load configuration from YAML file"""
@@ -14,24 +16,36 @@ def load_config(config_path: str) -> dict:
     if not config_file.exists():
         raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
-    with open(config_file, 'r') as f:
+    with open(config_file) as f:
         config = yaml.safe_load(f)
 
     return config
 
+
 def main():
     """Main evaluation function"""
     parser = argparse.ArgumentParser(description="Evaluate Blokus AlphaZero AI")
-    parser.add_argument("--model", type=str, required=True,
-                       help="Path to trained model")
-    parser.add_argument("--config", type=str, default="configs/evaluation/standard.yaml",
-                       help="Path to evaluation configuration")
-    parser.add_argument("--opponents", nargs="+", default=None,
-                       help="List of opponents to evaluate against")
-    parser.add_argument("--games", type=int, default=50,
-                       help="Number of games per opponent")
-    parser.add_argument("--output", type=str, default=None,
-                       help="Output directory for results")
+    parser.add_argument(
+        "--model", type=str, required=True, help="Path to trained model"
+    )
+    parser.add_argument(
+        "--config",
+        type=str,
+        default="configs/evaluation/standard.yaml",
+        help="Path to evaluation configuration",
+    )
+    parser.add_argument(
+        "--opponents",
+        nargs="+",
+        default=None,
+        help="List of opponents to evaluate against",
+    )
+    parser.add_argument(
+        "--games", type=int, default=50, help="Number of games per opponent"
+    )
+    parser.add_argument(
+        "--output", type=str, default=None, help="Output directory for results"
+    )
 
     args = parser.parse_args()
 
@@ -56,6 +70,7 @@ def main():
     except Exception as e:
         print(f"Error: {e}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

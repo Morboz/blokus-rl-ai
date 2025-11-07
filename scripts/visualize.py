@@ -5,8 +5,10 @@ Visualization script for Blokus AlphaZero AI
 
 import argparse
 import sys
-import yaml
 from pathlib import Path
+
+import yaml
+
 
 def load_config(config_path: str) -> dict:
     """Load configuration from YAML file"""
@@ -14,22 +16,31 @@ def load_config(config_path: str) -> dict:
     if not config_file.exists():
         raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
-    with open(config_file, 'r') as f:
+    with open(config_file) as f:
         config = yaml.safe_load(f)
 
     return config
 
+
 def main():
     """Main visualization function"""
     parser = argparse.ArgumentParser(description="Visualize Blokus AlphaZero results")
-    parser.add_argument("--data", type=str, required=True,
-                       help="Path to data file or directory")
-    parser.add_argument("--type", type=str, choices=["training", "evaluation", "games"],
-                       default="training", help="Type of visualization")
-    parser.add_argument("--output", type=str, default=None,
-                       help="Output directory for visualizations")
-    parser.add_argument("--interactive", action="store_true",
-                       help="Launch interactive visualization")
+    parser.add_argument(
+        "--data", type=str, required=True, help="Path to data file or directory"
+    )
+    parser.add_argument(
+        "--type",
+        type=str,
+        choices=["training", "evaluation", "games"],
+        default="training",
+        help="Type of visualization",
+    )
+    parser.add_argument(
+        "--output", type=str, default=None, help="Output directory for visualizations"
+    )
+    parser.add_argument(
+        "--interactive", action="store_true", help="Launch interactive visualization"
+    )
 
     args = parser.parse_args()
 
@@ -49,6 +60,7 @@ def main():
     except Exception as e:
         print(f"Error: {e}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

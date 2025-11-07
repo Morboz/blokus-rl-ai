@@ -5,8 +5,10 @@ Main training script for Blokus AlphaZero AI
 
 import argparse
 import sys
-import yaml
 from pathlib import Path
+
+import yaml
+
 
 def load_config(config_path: str) -> dict:
     """Load configuration from YAML file"""
@@ -14,20 +16,22 @@ def load_config(config_path: str) -> dict:
     if not config_file.exists():
         raise FileNotFoundError(f"Configuration file not found: {config_path}")
 
-    with open(config_file, 'r') as f:
+    with open(config_file) as f:
         config = yaml.safe_load(f)
 
     return config
 
+
 def main():
     """Main training function"""
     parser = argparse.ArgumentParser(description="Train Blokus AlphaZero AI")
-    parser.add_argument("--config", type=str, required=True,
-                       help="Path to configuration file")
-    parser.add_argument("--resume", type=str, default=None,
-                       help="Path to checkpoint to resume from")
-    parser.add_argument("--debug", action="store_true",
-                       help="Enable debug mode")
+    parser.add_argument(
+        "--config", type=str, required=True, help="Path to configuration file"
+    )
+    parser.add_argument(
+        "--resume", type=str, default=None, help="Path to checkpoint to resume from"
+    )
+    parser.add_argument("--debug", action="store_true", help="Enable debug mode")
 
     args = parser.parse_args()
 
@@ -49,6 +53,7 @@ def main():
     except Exception as e:
         print(f"Error: {e}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
