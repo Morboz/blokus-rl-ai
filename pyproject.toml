@@ -22,6 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "numpy>=1.24.3",
+    "psutil>=7.1.3",
     "pydantic>=2.4.2",
     "pyyaml>=6.0.1",
 ]
@@ -74,8 +75,8 @@ include = '\.pyi?$'
 [tool.ruff]
 target-version = "py311"
 line-length = 88
-select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
-ignore = ["E501"]
+lint.select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM"]
+lint.ignore = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"
